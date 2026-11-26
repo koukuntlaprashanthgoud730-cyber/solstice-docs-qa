@@ -1,0 +1,7 @@
+[
+  {"id": "E-1", "question": "Which browsers are supported?", "expected_doc_id": "D-02", "why": "Short doc D-02 (under 400 chars) was erased by the starter chunker"},
+  {"id": "E-2", "question": "Who can change a user's role?", "expected_doc_id": "D-04", "why": "Plain role question; must not drift to the course-assignment doc"},
+  {"id": "E-3", "question": "How do I assign a course to a team?", "expected_doc_id": "D-05", "why": "D-04 also mentions assigning courses; the title boost should pick D-05"},
+  {"id": "E-4", "question": "Can I export reports directly to Google Sheets?", "expected_doc_id": null, "why": "Near-miss: 'export' and 'report' match D-03, but the doc never mentions Google Sheets"},
+  {"id": "E-5", "question": "Is there a mobile app for offline learning?", "expected_doc_id": null, "why": "Fully off-corpus question"}
+]

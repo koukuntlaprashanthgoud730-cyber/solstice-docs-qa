@@ -1,0 +1,7 @@
+[
+  {"id": "Q-1", "question": "How do I reset my password?", "expected_doc_id": "D-01"},
+  {"id": "Q-2", "question": "I never got the password reset email. What should I do?", "expected_doc_id": "D-01"},
+  {"id": "Q-3", "question": "How many rows can I export at once?", "expected_doc_id": "D-03"},
+  {"id": "Q-4", "question": "When does my billing cycle renew?", "expected_doc_id": "D-06"},
+  {"id": "Q-5", "question": "Can I integrate Solstice with Salesforce?", "expected_doc_id": null}
+]

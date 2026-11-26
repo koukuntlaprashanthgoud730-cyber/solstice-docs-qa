@@ -1,0 +1,32 @@
+[
+  {
+    "doc_id": "D-01",
+    "title": "Resetting Your Password",
+    "body": "Admins and learners can reset a forgotten password from the sign-in page. Click \"Forgot password?\" below the sign-in form and enter the email address tied to your account. We send a reset link that stays valid for 30 minutes; if it expires, request a new one. If the reset email does not arrive within five minutes, check your spam or quarantine folder and ask your IT team to allowlist no-reply@solsticelearning.example. Admins can also trigger a reset for any user from People > User details > Send password reset. Accounts that sign in through single sign-on (SSO) cannot reset passwords in Solstice; those users must reset through their company identity provider. After five failed sign-in attempts an account is locked for 15 minutes."
+  },
+  {
+    "doc_id": "D-02",
+    "title": "Supported Browsers",
+    "body": "Solstice works best in the latest two versions of Chrome, Edge, Firefox and Safari. Internet Explorer is not supported. Enable cookies and JavaScript, and allow pop-ups from solsticelearning.example so course players can open."
+  },
+  {
+    "doc_id": "D-03",
+    "title": "Exporting Reports and Export Limits",
+    "body": "You can export any report from the Reports page as CSV or XLSX. Click Export in the top-right corner of a report and choose a format. A single export can contain up to 50,000 rows; larger reports are split into multiple files automatically. Each workspace can run up to 10 exports per hour, and the counter resets on the hour. Exports are prepared in the background and a download link is emailed when the file is ready. Download links expire after 7 days. Scheduled exports can be set up under Reports > Schedules and delivered by email every day, week or month."
+  },
+  {
+    "doc_id": "D-04",
+    "title": "Managing Admin Roles",
+    "body": "Solstice has three admin roles: Owner, Admin and Manager. Owners control billing and can delete the workspace. Admins can add users, assign courses and view all reports. Managers can only see reports for the teams they lead. To change a role, go to People, open the user and choose a new role from the Role menu. Only Owners can promote someone to Owner, and every workspace must keep at least one Owner."
+  },
+  {
+    "doc_id": "D-05",
+    "title": "Assigning Courses to Teams",
+    "body": "Admins can assign a course to individual users or to whole teams. Open the course, click Assign, and pick users or teams from the list. Set an optional due date; learners get a reminder email three days before it. Assignments made to a team automatically include people who join the team later. To remove an assignment, open the course's Assignments tab and click Unassign next to the user or team."
+  },
+  {
+    "doc_id": "D-06",
+    "title": "Billing Cycles and Invoices",
+    "body": "Solstice subscriptions are billed either monthly or annually, depending on the plan chosen at signup. Your billing cycle starts on the date your subscription was activated and renews on the same day each month or year. Invoices are generated on the renewal date and emailed to the billing contact listed under Settings > Billing. Payments are charged automatically to the card or bank account on file. If you add seats mid-cycle, the extra seats are prorated and appear on your next invoice. Removing seats takes effect at the start of the next billing cycle; there are no partial refunds for the current cycle. To switch from monthly to annual billing, contact your account manager or open Settings > Billing > Change plan. Past invoices can be downloaded as PDF from Settings > Billing > Invoice history. Failed payments are retried three times over seven days before the account is paused. Only workspace Owners can update payment details or change the billing contact."
+  }
+]

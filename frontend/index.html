@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="solsticeDocsQA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solstice Learning · Docs Q&amp;A Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+  <script src="/static/app.js"></script>
+</head>
+<body ng-controller="DocsQAController as vm" ng-cloak>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">☀</span>
+    <div>
+      <h1>Solstice Docs Assistant</h1>
+      <p class="sub">Ask in plain English. Answers come only from the Solstice documentation.</p>
+    </div>
+  </div>
+  <div class="status" ng-if="vm.health">
+    <span class="badge" ng-class="vm.health.storage === 'mongodb' ? 'badge-ok' : 'badge-warn'"
+          title="Storage backend">
+      <span class="dot"></span>{{ vm.health.storage === 'mongodb' ? 'MongoDB' : 'In-memory fallback' }}
+    </span>
+    <span class="badge badge-neutral">{{ vm.health.doc_count }} docs · {{ vm.health.chunk_count }} passages</span>
+  </div>
+  <div class="status" ng-if="!vm.health && vm.healthError">
+    <span class="badge badge-err"><span class="dot"></span>Backend offline</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" ng-class="{active: vm.tab==='ask'}" ng-click="vm.setTab('ask')">Ask</button>
+  <button role="tab" ng-class="{active: vm.tab==='docs'}" ng-click="vm.setTab('docs')">Indexed Docs</button>
+  <button role="tab" ng-class="{active: vm.tab==='gaps'}" ng-click="vm.setTab('gaps')">Doc Gaps Analytics</button>
+</nav>
+
+<main class="container">
+
+  <!-- ===================== ASK ===================== -->
+  <section ng-show="vm.tab==='ask'">
+    <form class="ask-box" ng-submit="vm.ask()">
+      <input type="text" ng-model="vm.question" maxlength="1000" autofocus
+             placeholder="e.g. How do I reset my password?" aria-label="Your question">
+      <button type="submit" class="btn-primary" ng-disabled="vm.loading || !vm.question.trim()">
+        {{ vm.loading ? 'Searching…' : 'Ask' }}
+      </button>
+    </form>
+
+    <div class="options">
+      <label class="toggle" title="{{ vm.health.llm_available ? 'Rewrite the grounded passage with an LLM' : 'Set OPENAI_API_KEY on the server to enable' }}">
+        <input type="checkbox" ng-model="vm.useLlm" ng-disabled="!vm.health.llm_available">
+        <span>Use LLM synthesis</span>
+        <small ng-if="!vm.health.llm_available">(off: no API key)</small>
+      </label>
+    </div>
+
+    <div class="chips" ng-if="vm.examples.length">
+      <span class="chips-label">Try:</span>
+      <button class="chip" ng-repeat="ex in vm.examples" ng-click="vm.ask(ex.question)">{{ ex.question }}</button>
+    </div>
+
+    <div class="alert alert-err" ng-if="vm.error">{{ vm.error }}</div>
+
+    <!-- Grounded answer -->
+    <article class="card answer" ng-if="vm.result && vm.result.answered">
+      <div class="card-head">
+        <span class="pill pill-ok">✓ Answer found in documentation</span>
+        <span class="pill pill-mode">{{ vm.result.mode === 'llm' ? 'LLM synthesis (grounded)' : 'Exact passage' }}</span>
+      </div>
+      <p class="question-echo">“{{ vm.result.question }}”</p>
+      <blockquote>{{ vm.result.answer }}</blockquote>
+      <div class="source">
+        Source: <span class="doc-badge">[{{ vm.result.source_doc_id }}] {{ vm.result.source_title }}</span>
+        <a href="" ng-click="vm.openDoc(vm.result.source_doc_id)">Read full article →</a>
+      </div>
+      <div class="meter">
+        <div class="meter-label">
+          Match strength <strong>{{ vm.result.confidence | number:2 }}</strong>
+          <small>(BM25; answers need ≥ {{ vm.health.min_bm25_score }})</small>
+          · Key terms covered <strong>{{ vm.result.coverage * 100 | number:0 }}%</strong>
+        </div>
+        <div class="bar"><div class="fill" ng-style="{width: vm.strengthPct(vm.result) + '%'}"></div></div>
+      </div>
+      <div class="terms" ng-if="vm.result.matched_terms.length">
+        Matched: <span class="term" ng-repeat="t in vm.result.matched_terms">{{ t }}</span>
+      </div>
+    </article>
+
+    <!-- Honest abstention -->
+    <article class="card abstain" ng-if="vm.result && !vm.result.answered">
+      <div class="card-head"><span class="pill pill-warn">No answer in the docs</span></div>
+      <p class="question-echo">“{{ vm.result.question }}”</p>
+      <p class="abstain-msg">{{ vm.result.answer }}</p>
+      <p class="muted">Why: {{ vm.result.abstain_reason }}.
+        This question has been logged so the Support team can see what the docs are missing.</p>
+      <a class="btn-secondary" ng-href="mailto:support@solsticelearning.example?subject={{ vm.mailSubject() }}">
+        Contact Solstice Support</a>
+    </article>
+  </section>
+
+  <!-- ===================== DOCS ===================== -->
+  <section ng-show="vm.tab==='docs'">
+    <input type="search" class="filter" ng-model="vm.docFilter" placeholder="Filter articles…">
+    <article class="card doc" ng-repeat="d in vm.docs | filter:vm.docFilter" id="doc-{{ d.doc_id }}"
+             ng-class="{highlight: vm.highlightDoc === d.doc_id}">
+      <h3><span class="doc-badge">{{ d.doc_id }}</span> {{ d.title }}</h3>
+      <p>{{ d.body }}</p>
+      <small class="muted">{{ d.body.length }} characters</small>
+    </article>
+  </section>
+
+  <!-- ===================== GAPS ===================== -->
+  <section ng-show="vm.tab==='gaps'">
+    <div class="stats" ng-if="vm.gaps">
+      <div class="stat"><span>{{ vm.gaps.total_queries }}</span>Questions asked</div>
+      <div class="stat ok"><span>{{ vm.gaps.answered }}</span>Answered from docs</div>
+      <div class="stat warn"><span>{{ vm.gaps.abstained }}</span>Not covered</div>
+      <div class="stat"><span>{{ vm.gaps.deflection_rate * 100 | number:0 }}%</span>Deflection rate</div>
+    </div>
+    <button class="btn-secondary small" ng-click="vm.loadGaps()">Refresh</button>
+
+    <article class="card">
+      <h3>Top unanswered questions <small class="muted">(candidates for new articles)</small></h3>
+      <p class="muted" ng-if="!vm.gaps.top_unanswered.length">No unanswered questions yet.</p>
+      <table ng-if="vm.gaps.top_unanswered.length">
+        <thead><tr><th>Question</th><th>Times asked</th><th>Last asked</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="g in vm.gaps.top_unanswered">
+            <td>{{ g.question }}</td><td class="num">{{ g.count }}</td><td>{{ g.last_asked | date:'medium' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="card" ng-if="vm.gaps.recent_abstained.length">
+      <h3>Recent abstentions</h3>
+      <table>
+        <thead><tr><th>Question</th><th>Reason</th><th>BM25</th><th>Coverage</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="l in vm.gaps.recent_abstained">
+            <td>{{ l.question }}</td><td class="muted">{{ l.abstain_reason }}</td>
+            <td class="num">{{ l.confidence | number:2 }}</td><td class="num">{{ l.coverage * 100 | number:0 }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+</main>
+
+<footer class="foot">Solstice Learning · Docs Q&amp;A Assistant v1 · BM25 retrieval with an abstain-first gate</footer>
+</body>
+</html>
